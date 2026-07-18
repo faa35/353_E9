@@ -24,6 +24,20 @@ def main(in_directory, out_directory):
     weather = spark.read.csv(in_directory, schema=observation_schema)
 
     # TODO: finish here.
+    # keeing only good TMAX observations from Canadian station
+    filtered = weather.filter(
+        weather['qflag'].isNull()
+        & weather['station'].startswith('CA')
+        & (weather['observation'] == 'TMAX')
+    )
+
+    # Temperatures are in tenth degree
+    #converting to actual degrees Cel with /10
+    cleaned_data = filtered.select(
+        filtered['station'],
+        filtered['date'],
+        (filtered['value'] / 10).alias('tmax'),
+    )
 
     cleaned_data.write.json(out_directory, compression='gzip', mode='overwrite')
 
